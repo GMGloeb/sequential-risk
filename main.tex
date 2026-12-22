@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.70}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Predictable Stakes and False Alarms in Sequential Risk Monitoring}
+\author{Garrett M. Gloeb\\\small University of Nebraska Medical Center}
+\date{December 2026}
+\emergencystretch=2em
+\begin{document}
+\maketitle
+\begin{abstract}
+A stake chosen after observing a return can preserve positivity and still destroy the false-alarm guarantee. A two-point distribution exposes the bias. A fixed bound and an exact finite-horizon calculation give a reproducible alternative.
+\end{abstract}
+\section{The timing of a bet}
+Let $R_t$ be a return with conditional mean at least zero given the past $\mathcal F_{t-1}$. Suppose $|R_t|\le B$ almost surely, with $B>0$ fixed before observation. Set $W_0=1$ and $W_t=W_{t-1}(1-b_tR_t)$, with $0\le b_t\le 1/B$ measurable with respect to $\mathcal F_{t-1}$. Then
+\[
+\E[W_t\mid\mathcal F_{t-1}]=W_{t-1}(1-b_t\E[R_t\mid\mathcal F_{t-1}])\le W_{t-1}.
+\]
+For the first crossing $\tau$ of $1/\alpha$, iterating the inequality on the stopped process gives $\P(\tau\le n)/\alpha\le\E W_{\tau\wedge n}\le1$. Taking limits gives the time-uniform bound.
+
+\section{A counterexample}
+Let $R=-1$ with probability $4/5$ and $R=4$ otherwise. The mean is zero. Consider choosing $b=\min(1/2,0.9/|R|)$ after observing $R$. Each factor is positive. Yet its expectation is
+\[
+(4/5)(1.5)+(1/5)(0.1)=1.22.
+\]
+Fixing $b=0.9/4$ before the draw restores expectation one. A bound violation requires stopping and revisiting the model. Silently clipping the observed return changes the null hypothesis.
+
+\section{Exact crossing probabilities}
+For independent repetitions, after $n$ observations with $k$ losses the wealth is $u^k v^{n-k}$, where $u,v$ are the two factors. Maintain only the probability mass of paths that have never crossed. Each step splits that mass in the ratio $4:1$ and absorbs any child at or above twenty. This computes a first-passage probability without Monte Carlo error.
+
+For multiple strategies choose thresholds $1/\alpha_j$ with $\sum_j\alpha_j\le\alpha$. The union bound needs no independence. Using twenty for every strategy gives a five percent guarantee per test under its own conditional null, with no such portfolio guarantee.
+\section{Reproduction}
+The accompanying \texttt{check.py} runs with the Python standard library. All examples use constructed inputs. The results describe model behavior and establish no claim about returns on a trading venue.
+\end{document}
